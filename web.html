@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment - E-Commerce Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+        .product-card:hover { transform: translateY(-2px); }
+        .cart-badge { 
+            animation: bounce 0.3s ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            80% { transform: translateY(-5px); }
+        }
+        .loading { 
+            border-top-color: #3498db;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-2xl font-bold text-blue-600 cursor-pointer" onclick="showPage('home')">
+                        <i class="fas fa-shopping-bag mr-2"></i>Assignment
+                    </h1>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#" onclick="showPage('home')" class="text-gray-700 hover:text-blue-600 transition">Home</a>
+                    <a href="#" onclick="showPage('products')" class="text-gray-700 hover:text-blue-600 transition">Products</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button onclick="showPage('cart')" class="relative text-gray-700 hover:text-blue-600 transition">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs cart-badge">0</span>
+                    </button>
+                    
+                    <div id="auth-buttons" class="flex space-x-2">
+                        <button onclick="showPage('login')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Login</button>
+                        <button onclick="showPage('signup')" class="border border-blue-600 text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-50 transition">Sign Up</button>
+                    </div>
+                    
+                    <div id="user-menu" class="hidden">
+                        <button onclick="logout()" class="text-red-500 hover:text-red-700 transition">
+                            <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-20">
+        <!-- Home Page -->
+        <div id="home-page" class="page active">
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-20">
+                <div class="max-w-7xl mx-auto px-4 text-center">
+                    <h2 class="text-5xl font-bold mb-6">Welcome to Assignment</h2>
+                    <p class="text-xl mb-8">Discover amazing products at unbeatable prices</p>
+                    <button onclick="showPage('products')" class="bg-white text-blue-600 px-8 py-3 rounded-lg text-lg font-semibold hover:bg-gray-100 transition">
+                        Shop Now
+                    </button>
+                </div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-4 py-16">
+                <h3 class="text-3xl font-bold text-center mb-12">Featured Categories</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center p-8 bg-white rounded-lg shadow-lg hover:shadow-xl transition cursor-pointer" onclick="filterByCategory('electronics')">
+                        <i class="fas fa-laptop text-4xl text-blue-600 mb-4"></i>
+                        <h4 class="text-xl font-semibold mb-2">Electronics</h4>
+                        <p class="text-gray-600">Latest gadgets and tech</p>
+                    </div>
+                    <div class="text-center p-8 bg-white rounded-lg shadow-lg hover:shadow-xl transition cursor-pointer" onclick="filterByCategory('fashion')">
+                        <i class="fas fa-tshirt text-4xl text-purple-600 mb-4"></i>
+                        <h4 class="text-xl font-semibold mb-2">Fashion</h4>
+                        <p class="text-gray-600">Trendy clothing and accessories</p>
+                    </div>
+                    <div class="text-center p-8 bg-white rounded-lg shadow-lg hover:shadow-xl transition cursor-pointer" onclick="filterByCategory('home')">
+                        <i class="fas fa-home text-4xl text-green-600 mb-4"></i>
+                        <h4 class="text-xl font-semibold mb-2">Home & Garden</h4>
+                        <p class="text-gray-600">Everything for your home</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="login-page" class="page">
+            <div class="min-h-screen flex items-center justify-center">
+                <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+                    <h2 class="text-2xl font-bold text-center mb-6">Login to Assignment</h2>
+                    <form id="login-form" onsubmit="handleLogin(event)">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                            <input type="email" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Enter your email">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                            <input type="password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Enter your password">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Login
+                        </button>
+                    </form>
+                    <p class="text-center mt-4 text-gray-600">
+                        Don't have an account? 
+                        <a href="#" onclick="showPage('signup')" class="text-blue-600 hover:underline">Sign up</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signup Page -->
+        <div id="signup-page" class="page">
+            <div class="min-h-screen flex items-center justify-center">
+                <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+                    <h2 class="text-2xl font-bold text-center mb-6">Create Account</h2>
+                    <form id="signup-form" onsubmit="handleSignup(event)">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Name</label>
+                            <input type="text" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Enter your name">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                            <input type="email" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Enter your email">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                            <input type="password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Create a password">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                            <i class="fas fa-user-plus mr-2"></i>Sign Up
+                        </button>
+                    </form>
+                    <p class="text-center mt-4 text-gray-600">
+                        Already have an account? 
+                        <a href="#" onclick="showPage('login')" class="text-blue-600 hover:underline">Login</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Page -->
+        <div id="products-page" class="page">
+            <div class="max-w-7xl mx-auto px-4 py-8">
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- Filters Sidebar -->
+                    <div class="md:w-1/4">
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h3 class="text-xl font-bold mb-4">Filters</h3>
+                            
+                            <!-- Category Filter -->
+                            <div class="mb-6">
+                                <h4 class="font-semibold mb-2">Category</h4>
+                                <select id="category-filter" onchange="applyFilters()" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                    <option value="">All Categories</option>
+                                    <option value="electronics">Electronics</option>
+                                    <option value="fashion">Fashion</option>
+                                    <option value="home">Home & Garden</option>
+                                    <option value="sports">Sports</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Price Filter -->
+                            <div class="mb-6">
+                                <h4 class="font-semibold mb-2">Price Range</h4>
+                                <div class="flex space-x-2">
+                                    <input type="number" id="min-price" placeholder="Min" onchange="applyFilters()" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                    <input type="number" id="max-price" placeholder="Max" onchange="applyFilters()" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                </div>
+                            </div>
+                            
+                            <button onclick="clearFilters()" class="w-full bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition">
+                                Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Products Grid -->
+                    <div class="md:w-3/4">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold">Products</h2>
+                            <div class="flex space-x-2">
+                                <select id="sort-by" onchange="applyFilters()" class="px-3 py-2 border border-gray-300 rounded-lg">
+                                    <option value="">Sort By</option>
+                                    <option value="price-low">Price: Low to High</option>
+                                    <option value="price-high">Price: High to Low</option>
+                                    <option value="name">Name A-Z</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div id="loading" class="text-center py-8 hidden">
+                            <div class="inline-block w-8 h-8 border-4 border-gray-300 border-t-blue-600 rounded-full loading"></div>
+                            <p class="mt-2 text-gray-600">Loading products...</p>
+                        </div>
+                        
+                        <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Products will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cart Page -->
+        <div id="cart-page" class="page">
+            <div class="max-w-4xl mx-auto px-4 py-8">
+                <h2 class="text-3xl font-bold mb-8">Shopping Cart</h2>
+                
+                <div id="cart-empty" class="text-center py-16 hidden">
+                    <i class="fas fa-shopping-cart text-6xl text-gray-400 mb-4"></i>
+                    <h3 class="text-2xl font-bold text-gray-600 mb-2">Your cart is empty</h3>
+                    <p class="text-gray-500 mb-6">Start shopping to add items to your cart</p>
+                    <button onclick="showPage('products')" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+                        Continue Shopping
+                    </button>
+                </div>
+                
+                <div id="cart-items" class="space-y-4">
+                    <!-- Cart items will be loaded here -->
+                </div>
+                
+                <div id="cart-total" class="bg-white p-6 rounded-lg shadow-lg mt-8 hidden">
+                    <div class="flex justify-between items-center text-xl font-bold">
+                        <span>Total: $<span id="total-amount">0.00</span></span>
+                        <button onclick="checkout()" class="bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition">
+                            <i class="fas fa-credit-card mr-2"></i>Checkout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentUser = null;
+        let products = [];
+        let cart = [];
+        let filteredProducts = [];
+
+        // Sample products data
+        const sampleProducts = [
+            { id: 1, name: "Wireless Headphones", price: 99.99, category: "electronics", image: "https://as2.ftcdn.net/jpg/12/24/97/79/1000_F_1224977948_H4usuO4PG0IyJV8bxoFoN8TkaxoppSxJ.jpg", description: "High-quality wireless headphones with noise cancellation" },
+            { id: 2, name: "Smart Watch", price: 199.99, category: "electronics", image: "https://media.istockphoto.com/id/1286099942/photo/close-up-of-hand-touching-smartwatch-with-health-app-on-the-screen-gadget-for-fitness-active.jpg?s=1024x1024&w=is&k=20&c=bKWzMomyZa9YPlgF-kAW0X1DHo1pm9InlCYDq6SOmSs=", description: "Feature-rich smartwatch with health tracking" },
+            { id: 3, name: "Designer T-Shirt", price: 29.99, category: "fashion", image: "https://weezy.in/cdn/shop/files/pixelcut_5_bd98f943-fe1d-4e2f-872e-ed45dc0562e0.jpg?v=1716643480&width=1780", description: "Comfortable cotton t-shirt with modern design" },
+            { id: 4, name: "Running Shoes", price: 79.99, category: "fashion", image: "https://as2.ftcdn.net/v2/jpg/12/80/94/11/1000_F_1280941135_J3V5WMLo4OV7Vc4jdunSbvHQ8iXAWVJu.jpg", description: "Lightweight running shoes for athletes" },
+            { id: 5, name: "Coffee Maker", price: 149.99, category: "home", image: "https://images.unsplash.com/photo-1608354580875-30bd4168b351?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", description: "Automatic coffee maker with timer" },
+            { id: 6, name: "Plant Pot Set", price: 24.99, category: "home", image: "https://m.media-amazon.com/images/I/81UTsQQpKsL._SL1500_.jpg", description: "Beautiful ceramic plant pots set of 3" },
+            { id: 7, name: "Gaming Mouse", price: 59.99, category: "electronics", image: "https://as1.ftcdn.net/v2/jpg/06/25/07/28/1000_F_625072874_eRoy4HUb8IOzTxCnS6jLT32ChaPG3rvb.jpg", description: "High-precision gaming mouse with RGB lighting" },
+            { id: 8, name: "Yoga Mat", price: 39.99, category: "sports", image: "https://5.imimg.com/data5/ECOM/Default/2022/12/GV/JW/EL/14340039/1654867454216-6023b597-8711-49d6-b171-a04ea443f440-originnm80prcnt-1000x1000.jpg", description: "Non-slip yoga mat for all exercises" }
+        ];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts();
+            loadCart();
+            checkAuthStatus();
+            updateCartCount();
+        });
+
+        // Authentication functions
+        function handleLogin(event) {
+            event.preventDefault();
+            const form = event.target;
+            const email = form.querySelector('input[type="email"]').value;
+            const password = form.querySelector('input[type="password"]').value;
+
+            // Simulate JWT authentication
+            const token = btoa(JSON.stringify({ email, exp: Date.now() + 3600000 }));
+            localStorage.setItem('authToken', token);
+            currentUser = { email };
+            
+            updateAuthUI();
+            showPage('products');
+            showNotification('Login successful!', 'success');
+        }
+
+        function handleSignup(event) {
+            event.preventDefault();
+            const form = event.target;
+            const name = form.querySelector('input[type="text"]').value;
+            const email = form.querySelector('input[type="email"]').value;
+            const password = form.querySelector('input[type="password"]').value;
+
+            // Simulate user creation and JWT token
+            const token = btoa(JSON.stringify({ email, name, exp: Date.now() + 3600000 }));
+            localStorage.setItem('authToken', token);
+            currentUser = { email, name };
+            
+            updateAuthUI();
+            showPage('products');
+            showNotification('Account created successfully!', 'success');
+        }
+
+        function logout() {
+            localStorage.removeItem('authToken');
+            currentUser = null;
+            updateAuthUI();
+            showPage('home');
+            showNotification('Logged out successfully!', 'info');
+        }
+
+        function checkAuthStatus() {
+            const token = localStorage.getItem('authToken');
+            if (token) {
+                try {
+                    const decoded = JSON.parse(atob(token));
+                    if (decoded.exp > Date.now()) {
+                        currentUser = decoded;
+                        updateAuthUI();
+                    } else {
+                        localStorage.removeItem('authToken');
+                    }
+                } catch (e) {
+                    localStorage.removeItem('authToken');
+                }
+            }
+        }
+
+        function updateAuthUI() {
+            const authButtons = document.getElementById('auth-buttons');
+            const userMenu = document.getElementById('user-menu');
+            
+            if (currentUser) {
+                authButtons.classList.add('hidden');
+                userMenu.classList.remove('hidden');
+            } else {
+                authButtons.classList.remove('hidden');
+                userMenu.classList.add('hidden');
+            }
+        }
+
+        // Product functions
+        function loadProducts() {
+            products = [...sampleProducts];
+            filteredProducts = [...products];
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const loading = document.getElementById('loading');
+            
+            loading.classList.remove('hidden');
+            
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                grid.innerHTML = filteredProducts.map(product => `
+                    <div class="bg-white rounded-lg shadow-lg overflow-hidden product-card transition-transform hover:shadow-xl">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">${product.name}</h3>
+                            <p class="text-gray-600 text-sm mb-3">${product.description}</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-2xl font-bold text-blue-600">$${product.price}</span>
+                                <button onclick="addToCart(${product.id})" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                                    <i class="fas fa-cart-plus mr-1"></i>Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }, 500);
+        }
+
+        function applyFilters() {
+            const category = document.getElementById('category-filter').value;
+            const minPrice = parseFloat(document.getElementById('min-price').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('max-price').value) || Infinity;
+            const sortBy = document.getElementById('sort-by').value;
+
+            filteredProducts = products.filter(product => {
+                return (!category || product.category === category) &&
+                       product.price >= minPrice &&
+                       product.price <= maxPrice;
+            });
+
+            // Sort products
+            if (sortBy === 'price-low') {
+                filteredProducts.sort((a, b) => a.price - b.price);
+            } else if (sortBy === 'price-high') {
+                filteredProducts.sort((a, b) => b.price - a.price);
+            } else if (sortBy === 'name') {
+                filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
+            }
+
+            renderProducts();
+        }
+
+        function clearFilters() {
+            document.getElementById('category-filter').value = '';
+            document.getElementById('min-price').value = '';
+            document.getElementById('max-price').value = '';
+            document.getElementById('sort-by').value = '';
+            filteredProducts = [...products];
+            renderProducts();
+        }
+
+        function filterByCategory(category) {
+            showPage('products');
+            document.getElementById('category-filter').value = category;
+            applyFilters();
+        }
+
+        // Cart functions
+        function loadCart() {
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+            }
+            updateCartCount();
+        }
+
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            saveCart();
+            updateCartCount();
+            showNotification(`${product.name} added to cart!`, 'success');
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            updateCartCount();
+            renderCart();
+        }
+
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    saveCart();
+                    renderCart();
+                }
+            }
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        function renderCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartEmpty = document.getElementById('cart-empty');
+            const cartTotal = document.getElementById('cart-total');
+
+            if (cart.length === 0) {
+                cartEmpty.classList.remove('hidden');
+                cartTotal.classList.add('hidden');
+                cartItems.innerHTML = '';
+                return;
+            }
+
+            cartEmpty.classList.add('hidden');
+            cartTotal.classList.remove('hidden');
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('total-amount').textContent = total.toFixed(2);
+
+            cartItems.innerHTML = cart.map(item => `
+                <div class="bg-white p-4 rounded-lg shadow-lg flex items-center space-x-4">
+                    <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded">
+                    <div class="flex-1">
+                        <h3 class="font-semibold">${item.name}</h3>
+                        <p class="text-gray-600">$${item.price}</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="updateQuantity(${item.id}, -1)" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition">
+                            <i class="fas fa-minus text-xs"></i>
+                        </button>
+                        <span class="w-8 text-center font-semibold">${item.quantity}</span>
+                        <button onclick="updateQuantity(${item.id}, 1)" class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition">
+                            <i class="fas fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="text-lg font-semibold">$${(item.price * item.quantity).toFixed(2)}</div>
+                    <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 transition">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function checkout() {
+            if (!currentUser) {
+                showNotification('Please login to checkout', 'error');
+                showPage('login');
+                return;
+            }
+
+            if (cart.length === 0) {
+                showNotification('Your cart is empty', 'error');
+                return;
+            }
+
+            // Simulate checkout process
+            showNotification('Order placed successfully! Thank you for shopping with us.', 'success');
+            cart = [];
+            saveCart();
+            updateCartCount();
+            renderCart();
+        }
+
+        // Navigation functions
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId + '-page').classList.add('active');
+
+            if (pageId === 'cart') {
+                renderCart();
+            }
+        }
+
+        // Utility functions
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-24 right-4 p-4 rounded-lg shadow-lg z-50 text-white ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Handle mobile menu toggle (if needed)
+        function toggleMobileMenu() {
+            // Implementation for mobile menu if required
+        }
+    </script>
+</body>
+</html>
